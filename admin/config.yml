@@ -1,0 +1,124 @@
+# Sveltia CMS — the manager content editor for Riprap.
+# Managers log in with their GitHub account (they must be collaborators on the repo);
+# every save is a commit, and the deploy workflow rebuilds the site.
+# One-time setup (GitHub OAuth app + auth worker): see docs/ADMIN.md.
+
+backend:
+  name: github
+  repo: nick-sheldon/riprap-welcome
+  branch: main
+  # OAuth broker — the Sveltia CMS Authenticator (Cloudflare Worker). Replace with
+  # your deployed worker URL. See docs/ADMIN.md.
+  base_url: https://REPLACE-WITH-YOUR-AUTH-WORKER.workers.dev
+
+# Local editing with NO setup: run `npm run dev`, open /admin/ in a Chromium browser,
+# and click "Work with Local Repository". Ignored on the deployed site. See docs/ADMIN.md.
+local_backend: true
+
+site_url: https://nick-sheldon.github.io/riprap-welcome
+media_folder: static/uploads
+public_folder: /uploads
+
+collections:
+  - name: members
+    label: Community directory
+    files:
+      - name: directory
+        label: Members
+        file: src/lib/data/members.json
+        fields:
+          - name: members
+            label: Members
+            widget: list
+            summary: '{{fields.name}} — {{fields.institution}}'
+            fields:
+              - { name: id, label: 'ID (unique, kebab-case)', widget: string }
+              - { name: name, label: Name, widget: string }
+              - { name: title, label: Title, widget: string, required: false }
+              - { name: institution, label: Institution, widget: string }
+              - name: group
+                label: Group
+                widget: select
+                options: [core-maintainer, school-rep, domain-expert, volunteer]
+              - name: discipline
+                label: Discipline
+                widget: select
+                options: [civil-engineer, computer-scientist, climate-scientist, data-scientist, urban-planner, other]
+              - name: status
+                label: Status
+                widget: select
+                options: [active, pending, confirmed]
+              - { name: region, label: Region, widget: string, required: false }
+              - { name: bio, label: Bio, widget: text, required: false }
+              - name: links
+                label: Public links (no email/PII)
+                widget: object
+                required: false
+                fields:
+                  - { name: web, label: Web, widget: string, required: false }
+                  - { name: github, label: GitHub, widget: string, required: false }
+                  - { name: scholar, label: Scholar, widget: string, required: false }
+
+  - name: meetings
+    label: Meetings
+    files:
+      - name: schedule
+        label: Schedule & notes
+        file: src/lib/data/meetings.json
+        fields:
+          - name: meetings
+            label: Meetings
+            widget: list
+            summary: '{{fields.date}} — {{fields.title}}'
+            fields:
+              - { name: id, label: ID, widget: string }
+              - { name: date, label: 'Date & time (ISO, e.g. 2026-08-04T15:00:00-04:00)', widget: string }
+              - { name: title, label: Title, widget: string }
+              - name: agenda
+                label: Agenda
+                widget: list
+                required: false
+                field: { name: item, label: Item, widget: string }
+              - { name: notes, label: Notes (published after the call), widget: text, required: false }
+
+  - name: decisions
+    label: Decision log
+    files:
+      - name: log
+        label: Decisions
+        file: src/lib/data/decisions.json
+        fields:
+          - name: decisions
+            label: Decisions
+            widget: list
+            summary: '{{fields.date}} — {{fields.title}}'
+            fields:
+              - { name: id, label: ID, widget: string }
+              - { name: date, label: Date, widget: date }
+              - { name: title, label: Title, widget: string }
+              - { name: rationale, label: Rationale, widget: text }
+              - name: present
+                label: Present
+                widget: list
+                field: { name: person, label: Person, widget: string }
+
+  - name: settings
+    label: Settings
+    files:
+      - name: general
+        label: Meeting & join settings
+        file: src/lib/data/settings.json
+        fields:
+          - name: meeting
+            label: Meeting
+            widget: object
+            fields:
+              - { name: joinUrl, label: Join URL (Zoom/Teams), widget: string, required: false }
+              - name: platform
+                label: Platform
+                widget: select
+                options: [Zoom, Teams]
+              - { name: schedule, label: Schedule (human text), widget: string }
+              - { name: googleGroupUrl, label: Google Group URL, widget: string, required: false }
+              - { name: icsPath, label: Calendar file path, widget: string }
+          - { name: joinEmail, label: Join email (shown on /join), widget: string }

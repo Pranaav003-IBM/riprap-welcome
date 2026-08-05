@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Riprap//Welcome Site//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:riprap-monthly-community-meeting@riprap
+SUMMARY:Riprap — Monthly Community Meeting
+DESCRIPTION:Monthly community meeting for Riprap users and contributors. Ed
+ it this file (static/meeting.ics) to set the real date\, time\, and join li
+ nk. See README.
+LOCATION:Online (Zoom/Teams)
+DTSTART;TZID=America/New_York:20260901T150000
+DTEND;TZID=America/New_York:20260901T160000
+RRULE:FREQ=MONTHLY;BYDAY=1TU
+STATUS:CONFIRMED
+END:VEVENT
+END:VCALENDAR
